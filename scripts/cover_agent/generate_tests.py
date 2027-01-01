@@ -18,12 +18,10 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any
 
 # ---------------------------------------------------------------------------
 # Paths
@@ -104,8 +102,8 @@ def _run_local_subagent(task: dict, timeout: int = 120) -> dict:
     based generator that produces structurally correct tests from the
     source code analysis.
     """
-    import tempfile
     import shutil
+    import tempfile
 
     # Write task to temp file
     with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
@@ -149,7 +147,6 @@ def _template_generate(task: dict) -> dict:
     - Type mismatches (if function has type hints)
     """
     import ast
-    import inspect
 
     source_path = Path(task["source_file"])
     if not source_path.exists():
@@ -237,7 +234,7 @@ from {target_module} import {target_func}
         test_body += f"""
 
 def {case['name']}():
-    """Auto-generated test for {target_func}."""
+    \"\"\"Auto-generated test for {target_func}.\"\"\"
     result = {case['call']}
     # TODO: assert expected behavior
     assert result is not None
@@ -428,7 +425,7 @@ def main():
             print(json.dumps(gaps, indent=2))
             return
 
-        results = generate_tests(gaps, max_gaps=args.max_gaps)
+        generate_tests(gaps, max_gaps=args.max_gaps)  # writes GEN_DIR; validation below globs it
 
     if not args.analyze_only:
         # Validate all generated tests (including previously generated)

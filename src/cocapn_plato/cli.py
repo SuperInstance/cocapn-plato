@@ -53,6 +53,20 @@ def main():
     qu_sub.add_parser("list", help="List tasks").add_argument("--status")
     qu_sub.add_parser("stats", help="Queue stats")
 
+    # migrate
+    # README documents `cocapn migrate plato --output tiles.jsonl --stats-only`,
+    # but the subparser was never registered, so the command died with
+    # "invalid choice" while the implementation below it was fully written.
+    m = sub.add_parser("migrate", help="Migrate tiles into the PLATO schema")
+    m.add_argument(
+        "input", help="'plato' to fetch from a PLATO server, or a path to a JSONL file"
+    )
+    m.add_argument("--fuzzy", action="store_true", help="Fuzzy dedup instead of exact")
+    m.add_argument(
+        "--stats-only", dest="stats_only", action="store_true", help="Print stats, write no tiles"
+    )
+    m.add_argument("--output", help="Write tiles to this path instead of stdout")
+
     args = parser.parse_args()
     client = PlatoClient(args.url if args.cmd == "migrate" and args.input == "plato" else args.url)
 
