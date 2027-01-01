@@ -237,7 +237,7 @@ from {target_module} import {target_func}
         test_body += f"""
 
 def {case['name']}():
-    """Auto-generated test for {target_func}."""
+    \"\"\"Auto-generated test for {target_func}.\"\"\"
     result = {case['call']}
     # TODO: assert expected behavior
     assert result is not None
@@ -428,7 +428,7 @@ def main():
             print(json.dumps(gaps, indent=2))
             return
 
-        results = generate_tests(gaps, max_gaps=args.max_gaps)
+        generate_tests(gaps, max_gaps=args.max_gaps)  # writes GEN_DIR; validation below globs it
 
     if not args.analyze_only:
         # Validate all generated tests (including previously generated)
